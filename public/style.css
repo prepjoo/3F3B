@@ -145,3 +145,9 @@ a.tag:hover{color:#fff;filter:brightness(1.15)}
 @media (max-width:760px){.side{position:static}.steps{flex-direction:row;flex-wrap:wrap}.steps a{flex:1 1 30%}.steps a .d{display:none}.sec{padding-top:44px}.hero .txt{padding-bottom:16px}.top{position:static}.nav{order:3;flex:1 0 100%;justify-content:space-between}.nav a{padding:10px 4px;font-size:14px}.door+.door{padding-left:0;border-left:0;border-top:1px solid var(--line)}.door{padding-right:0}.slot .n{flex-basis:100%}.top-in>.btn{margin-left:auto}}
 @media print{.top,.foot,.navrow,.btn,.nav,.noprint{display:none!important}body{background:#fff}.blk,.card{break-inside:avoid}}
 .room{padding-bottom:64px}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin-top:18px}
+.stamp{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);text-align:center;padding:6px}
+.stamp .seal{width:84px;height:84px;border-radius:50%;border:2px dashed #a9a394;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:var(--mute)}
+.stamp.on .seal{border:3px double var(--red);color:var(--red);transform:rotate(-8deg);font-size:17px}
+.stamp .sn{font-size:15px;font-weight:900}.stamp .sl{font-size:12.5px;color:var(--mute)}
+audio{height:40px;max-width:100%}

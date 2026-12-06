@@ -23,7 +23,7 @@ var NUM = ['①', '②', '③', '④'];
 
 /* ---------- 기록 ---------- */
 var S; try { S = JSON.parse(localStorage.getItem('b3-v1')) || {}; } catch (e) { S = {}; }
-S.rooms = S.rooms || {}; S.growth = S.growth || {};
+S.rooms = S.rooms || {}; S.growth = S.growth || {}; S.practice = S.practice || {};
 var saveT; function save() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem('b3-v1', JSON.stringify(S)); } catch (e) {} }, 250); }
 function rs(id) { var r = S.rooms[id]; if (!r) { r = S.rooms[id] = {}; } r.done = r.done || {}; return r; }
 function gp(o, path) { var p = path.split('.'); for (var i = 0; i < p.length; i++) { if (o == null) return ''; o = o[p[i]]; } return o == null ? '' : o; }
@@ -75,7 +75,7 @@ function door(lv, q, what, meta) {
 }
 function home() {
   var last = lastRoom();
-  return '<div class="wrap hero"><div class="txt"><div class="kick">삼지작법으로 창업자처럼 말하기</div><h1>“왜 그렇게 생각해?”<br>이 질문에는 AI가<br>대신 답해 주지 않는다</h1>' +
+  return '<div class="wrap hero"><div class="txt"><div class="kick">삼지작법으로 창업자처럼 말하기</div><h1>답은 AI가 씁니다.<br>“왜?”에는<br>누가 답합니까?</h1>' +
     '<p>숙제는 5분이면 끝납니다. 답도 맞습니다. 그런데 마주 앉아 까닭을 물으면 화면을 다시 봅니다. 여기서는 답을 찾지 않습니다. 내 생각을 내 말로 꺼내는 연습을 합니다.</p>' +
     '<div class="cta">' + (last ? '<a class="btn" href="#/room/' + last.id + '">' + h(last.short) + '의 방 이어 하기</a>' : '<a class="btn" href="#try">30초로 해 보기</a>') + '<a class="btn ghost" href="#doors">단계 고르기</a></div></div>' +
     '<div class="pic"><img class="solo" src="img/samjang.png" alt="양팔저울을 든 삼장법사"></div></div>' +
@@ -83,7 +83,7 @@ function home() {
     '<section class="wrap sec" id="doors"><h2>어떤 질문에 답하고 싶나요?</h2><div class="doors">' +
     door('elem', '“왜 그렇게 생각해?”', '둘 중 하나를 고르는 건 쉽습니다. 까닭을 대는 순간부터가 말하기입니다. 고르고, 까닭을 붙여, 30초로 말합니다.', '초등 고학년부터 · 창업자 10명') +
     door('ms', '“그건 아니지 않아?”', '준비한 말은 누구나 합니다. 준비하지 않은 질문 앞에서 말이 갈립니다. 가장 센 반론을 미리 불러 놓고 30초로 답합니다.', '중·고등학생부터 · 창업자 2명 (1부)') + '</div></section>' +
-    '<section class="wrap sec"><div class="strip"><a href="#/book"><b>책에서 왔어요</b><span>쪽 번호를 넣으면 그 방, 그 단계로 갑니다</span></a><a href="#/guide"><b>부모·선생님께</b><span>“틀렸어” 대신 “둘째 칸이 비었네”</span></a><a href="#/scale"><b>저울 연습</b><span>세 저울을 창업자 없이 바로 해 봅니다</span></a></div></section>';
+    '<section class="wrap sec"><div class="strip"><a href="#/book"><b>책에서 왔어요</b><span>쪽 번호를 넣으면 그 방, 그 단계로 갑니다</span></a><a href="#/guide"><b>부모·선생님께</b><span>“틀렸어” 대신 “둘째 칸이 비었네”</span></a><a href="#/scale"><b>연습장</b><span>저울 달기와 블록 조립을 창업자 없이 바로</span></a></div></section>';
 }
 function levelPage(lv) {
   var ms = lv === 'ms', rooms = D.order.map(function (id) { return D.rooms[id]; }).filter(function (r) { return r.level === lv; }), last = lastRoom();
@@ -156,23 +156,23 @@ function stepRead(r, st, f, C, ms, T) {
     (r.talk.length ? '<div class="blk"><h2 style="color:var(--aha)">' + T('함께 이야기해요', '함께 이야기하자') + '</h2><ul style="margin:0;padding-left:20px;font-size:15px">' + r.talk.map(function (t) { return '<li>' + h(t) + '</li>'; }).join('') + '</ul></div>' : '');
 }
 function pool(r) { // 블록 여덟 개(맞는 문장 넷 + 함정 넷)를 방마다 같은 순서로 섞는다
-  var a = []; r.blocks.forEach(function (b) { a.push({ t: b.right, cell: b.cell, trap: false }); a.push({ t: b.trap, cell: b.cell, trap: true, why: b.why }); });
+  var a = []; r.blocks.forEach(function (b) { a.push({ t: b.right, cell: b.cell, trap: false }); if (b.trap) a.push({ t: b.trap, cell: b.cell, trap: true, why: b.why }); });
   var seed = 0; for (var i = 0; i < r.id.length; i++) seed = (seed * 31 + r.id.charCodeAt(i)) % 9973;
   for (var j = a.length - 1; j > 0; j--) { seed = (seed * 137 + 11) % 9973; var k = seed % (j + 1), x = a[j]; a[j] = a[k]; a[k] = x; }
   return a;
 }
 function blockGame(r, st, C) {
-  var P = pool(r), slot = st.blk || [null, null, null, null], used = {}, allOk = true;
+  var P = pool(r), nTrap = r.blocks.filter(function (b) { return b.trap; }).length, inRoom = !!D.rooms[r.id], slot = st.blk || [null, null, null, null], used = {}, allOk = true;
   slot.forEach(function (v) { if (v != null) used[v] = 1; });
   var slots = C.map(function (c, i) { var v = slot[i], it = v != null ? P[v] : null, cls = '', note = '';
     if (st.blkChecked) { if (!it) { cls = ' bad'; note = '빈칸이에요. 빠진 줄도 버그예요.'; } else if (it.trap) { cls = ' bad'; note = '함정 문장이에요. ' + it.why; } else if (it.cell !== i) { cls = ' bad'; note = '맞는 문장이지만 이 칸의 질문에 답하지 않아요. 순서를 바꿔 보세요.'; } else cls = ' ok'; }
     if (!it || it.trap || it.cell !== i) allOk = false;
-    return '<div class="slot' + cls + '"><span class="n">' + c + '</span>' + (it ? '<button class="chip in" data-act="unblk" data-i="' + i + '" aria-label="' + c + ' 칸에서 빼기">' + h(it.t) + '</button>' : '<span class="emp">블록을 눌러 넣어요</span>') + (note ? '<span class="note">' + h(note) + '</span>' : '') + '</div>'; }).join('');
-  var chips = P.map(function (it, i) { return used[i] ? '' : '<button class="chip" data-act="blk" data-i="' + i + '">' + h(it.t) + '</button>'; }).join('');
-  return { html: '<div class="blk"><h2>블록으로 네 칸 조립하기</h2>' + monk('블록을 누르면 빈칸에 차례로 들어간다네. 칸에 들어간 블록을 누르면 다시 빠지지. 함정 블록 넷이 섞여 있으니 잘 살피시게.') +
+    return '<div class="slot' + cls + '"><span class="n">' + c + '</span>' + (it ? '<button class="chip in" data-act="unblk" data-p="' + r.id + '" data-i="' + i + '" aria-label="' + c + ' 칸에서 빼기">' + h(it.t) + '</button>' : '<span class="emp">블록을 눌러 넣어요</span>') + (note ? '<span class="note">' + h(note) + '</span>' : '') + '</div>'; }).join('');
+  var chips = P.map(function (it, i) { return used[i] ? '' : '<button class="chip" data-act="blk" data-p="' + r.id + '" data-i="' + i + '">' + h(it.t) + '</button>'; }).join('');
+  return { html: '<div class="blk ' + (r.form || '') + '"><h2>' + (inRoom ? '블록으로 네 칸 조립하기' : h(r.title)) + '</h2>' + (inRoom ? monk('블록을 누르면 빈칸에 차례로 들어간다네. 칸에 들어간 블록을 누르면 다시 빠지지. 함정 블록 ' + ['', '하나가', '둘이', '셋이', '넷이'][nTrap] + ' 섞여 있으니 잘 살피시게.') : '<p class="small mute">함정 블록 ' + nTrap + '개가 섞여 있어요. 누른 순서대로 빈칸에 들어가요.</p>') +
     '<div class="slots">' + slots + '</div><div class="pool" aria-label="블록 상자">' + (chips || '<span class="small mute">블록을 모두 썼어요</span>') + '</div>' +
-    '<div class="row"><button class="btn sm" data-act="blkcheck">버그 확인</button><button class="btn ghost sm" data-act="blkreset">다시 하기</button><a class="btn ghost sm" href="#/room/' + r.id + '/read">이야기 다시 보기</a></div>' +
-    (st.blkChecked ? '<p class="small" role="status" style="font-weight:700">' + (allOk ? '네 칸을 다 찾았어요. 아래에서 삼장법사의 네 칸과 견주어 봐요.' : '빨간 점선이 고칠 곳이에요. 블록을 눌러 빼고 다시 넣어 봐요.') + '</p>' : '') + '</div>', ok: allOk, mine: slot.map(function (v) { return v != null ? P[v].t : ''; }) };
+    '<div class="row"><button class="btn sm" data-act="blkcheck" data-p="' + r.id + '">버그 확인</button><button class="btn ghost sm" data-act="blkreset" data-p="' + r.id + '">다시 하기</button>' + (inRoom ? '<a class="btn ghost sm" href="#/room/' + r.id + '/read">이야기 다시 보기</a>' : '') + '</div>' +
+    (st.blkChecked ? '<p class="small" role="status" style="font-weight:700">' + (allOk ? (inRoom ? '네 칸을 다 찾았어요. 아래에서 삼장법사의 네 칸과 견주어 봐요.' : '버그가 없어요. 네 칸이 제자리에 놓였어요.') : '빨간 점선이 고칠 곳이에요. 블록을 눌러 빼고 다시 넣어 봐요.') + '</p>' : '') + '</div>', ok: allOk, mine: slot.map(function (v) { return v != null ? P[v].t : ''; }) };
 }
 function stepFind(r, st, f, C, ms, T) {
   var partA, mine;
@@ -225,6 +225,7 @@ function stepSpeak(r, st, f, C, ms, T) {
   var sec = ms ? 60 : 30;
   var say = '<div class="blk tint"><h2>' + T('셋째, 소리 내어 말하고 들어 봐요', '다섯째, 1분 말하고 30초로 답한다') + '</h2>' + chk + '<p style="font-size:15px">' + T('가족이나 친구 한 명에게 네 칸을 차례로 말해요. 처음에는 천천히, 두 번째에는 30초 안에.', '친구나 선생님, 가족 한 명 앞에서 1분 동안 말한다. 들은 사람은 원효대사가 되어 “그건 아니지 않아?”로 시작하는 질문을 하나 던지고, 말한 사람은 30초 안에 답한다.') + '</p>' +
     '<div class="row"><span class="timer" id="timer" role="timer" aria-live="off">' + fmt(sec) + '</span><button class="btn sm" data-act="timer" data-sec="' + sec + '">' + sec + '초 재기</button>' + (ms ? '<button class="btn ghost sm" data-act="timer" data-sec="30">답하기 30초</button>' : '') + '<button class="btn ghost sm" data-act="timer" data-sec="0">멈춤</button></div>' +
+    '<div class="row"><button class="btn sm" data-act="rec" data-sec="' + sec + '" id="rec-btn">말하며 녹음하기</button><span class="small mute" id="rec-msg" role="status">녹음은 서버로 보내지 않고, 이 화면을 떠나면 사라집니다.</span></div><div id="rec-list" style="display:flex;flex-direction:column;gap:8px"></div>' +
     '<p class="small"><b>들은 사람에게 물어' + T('보세요', '보자') + '.</b> ' + (ms ? '“내 주장이 무엇인지 바로 알았어?” “사례를 듣고 믿음이 갔어?” “내 답이 네 반론에 닿았어?”' : '“내 말에서 무엇이 가장 잘 들렸어?” “더 알고 싶은 것은 뭐야?” “그래서 너는 무엇을 하고 싶어졌어?”') + '</p>' +
     (ms ? fld('받은 질문', 'speak.q', '') + fld('내 30초 답', 'speak.a', '') : fld('크리에이터처럼 · 많은 사람에게 내놓는다면 첫 문장은?', 'speak.first', '')) + '</div>';
   return '<div><h1>' + T('내 아이디어 말하기', '내 주장 세우고 반론 받기') + '</h1><p class="lead">' + T('이번에는 내 차례예요. 글은 인공지능이 대신 써 줄 수 있어도, 마주 앉아 하는 말은 내가 해야 해요.', '이번에는 내 차례다. 반론은 인공지능이 대신 만들어 줄 수 있어도, 고르고 답하는 일은 내가 한다.') + '</p></div>' + one + say;
@@ -242,13 +243,46 @@ function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); 
 var tick;
 function timer(sec) { clearInterval(tick); var el = document.getElementById('timer'); if (!el) return; var left = sec; el.textContent = fmt(left); if (!sec) return; tick = setInterval(function () { left--; var e = document.getElementById('timer'); if (!e) { clearInterval(tick); return; } e.textContent = left > 0 ? fmt(left) : '끝!'; if (left <= 0) clearInterval(tick); }, 1000); }
 
-/* ---------- 저울 연습 ---------- */
+var REC = null, recN = 0;
+function record1(btn) {
+  if (REC && REC.state === 'recording') { REC.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { msg('rec-msg', '이 브라우저에서는 녹음할 수 없습니다. 시간만 재고, 휴대폰 녹음기로 녹음해 들어 보세요.'); timer(+btn.getAttribute('data-sec')); return; }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    var chunks = [], sec = +btn.getAttribute('data-sec'); REC = new MediaRecorder(stream);
+    REC.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+    REC.onstop = function () { stream.getTracks().forEach(function (t) { t.stop(); }); clearInterval(tick);
+      var box = document.getElementById('rec-list'), bt = document.getElementById('rec-btn'); if (bt) bt.textContent = '한 번 더 녹음하기'; if (!box) return;
+      var row = document.createElement('div'), lab = document.createElement('b'), au = document.createElement('audio'); recN++; row.className = 'row'; lab.className = 'small'; lab.textContent = recN + '번째 말하기'; au.controls = true; au.src = URL.createObjectURL(new Blob(chunks, { type: REC.mimeType })); row.appendChild(lab); row.appendChild(au); box.appendChild(row);
+      msg('rec-msg', recN > 1 ? '두 녹음을 견주어 들어 보세요. 네 칸을 다 말했나요?' : '들어 보고 한 번 더 말해 보세요. 두 번째가 더 짧고 또렷해집니다.'); };
+    REC.start(); btn.textContent = '녹음 멈추기'; msg('rec-msg', '녹음하고 있습니다. 다 말했으면 멈추기를 누르세요.'); timer(sec);
+  }, function () { msg('rec-msg', '마이크를 쓸 수 없습니다. 시간만 재고, 휴대폰 녹음기로 녹음해 들어 보세요.'); timer(+btn.getAttribute('data-sec')); });
+}
+/* ---------- 연습장 ---------- */
+var PRACTICE = {
+  'p-prep': { id: 'p-prep', form: 'prep', title: '프렙 조립 · 급식 반찬', blocks: [
+    { cell: 0, right: '우리 반 급식 반찬을 더 자주 바꿔야 해요.', trap: '급식은 원래 맛없어요.', why: '느낌만 있어요. 무엇을 하자는 주장인지 보이지 않아요.' },
+    { cell: 1, right: '같은 반찬이 이어지면 남기는 친구가 늘기 때문이에요.' },
+    { cell: 2, right: '이번 주에는 같은 반찬이 사흘째 나왔고, 우리 모둠 여섯 명 중 네 명이 남겼어요.', trap: '다른 학교 급식은 더 맛있대요.', why: '들은 말이에요. 누가 확인해도 같은 사실이 아니에요.' },
+    { cell: 3, right: '그러니 반찬을 이틀에 한 번은 바꿔 주세요.' }] },
+  'p-aha': { id: 'p-aha', form: 'aha', title: '아하 조립 · 강아지 산책', blocks: [
+    { cell: 0, right: '이번 토요일 아침 10시에 동물 보호소에 같이 가 주세요.', trap: '강아지는 정말 귀여워요.', why: '듣는 사람이 할 일이 없어요. 아하의 첫 칸은 상대가 할 일이에요.' },
+    { cell: 1, right: '강아지와 산책하면 기분이 좋아지고, 돌보는 책임도 배울 수 있어서예요.' },
+    { cell: 2, right: '보호소에서 한 시간 산책 봉사를 해 보면 우리 집이 키울 수 있을지 알 수 있어요.' },
+    { cell: 3, right: '그러니 오늘 저녁에 보호소 봉사 신청을 함께 해 주세요.', trap: '언젠가 강아지를 키우면 좋겠어요.', why: '언제, 무엇을 할지가 없어요. 말이 이해에서 멈춰요.' }] },
+  'p-crib': { id: 'p-crib', form: 'crib', title: '크립 조립 · 넘치는 쓰레기통', blocks: [
+    { cell: 0, right: '우리 반 쓰레기통이 점심시간마다 넘쳐요.', trap: '쓰레기통이 너무 작아서 짜증 나요.', why: '느낌이에요. 문제 상황은 눈에 보이는 일을 말해요.' },
+    { cell: 1, right: '그래서 청소가 날마다 10분씩 늦게 끝나요.', trap: '안 바꾸면 교실이 쓰레기장이 될 거예요.', why: '부풀린 말이에요. 잃는 것은 사실 그대로 말해요.' },
+    { cell: 2, right: '쓰레기통을 큰 것으로 바꿔 주세요.' },
+    { cell: 3, right: '그러면 청소가 제시간에 끝나요.' }] }
+};
+function practiceBlocks() { return ['p-prep', 'p-aha', 'p-crib'].map(function (id) { var r = PRACTICE[id]; return blockGame(r, S.practice[id] || {}, FORMS[r.form].cells.elem).html; }).join(''); }
 function scalePage() {
-  return '<section class="wrap" style="padding-top:36px"><h1 style="font-size:36px;font-weight:900;color:var(--navy)">저울 연습</h1><p class="lead" style="font-size:17px">저울은 점수판이 아닙니다. 말 속에 엉겨 붙은 것을 갈라내는 도구입니다. 한쪽 접시만 찬 말은 기운 말입니다. 빈 접시를 채워 다시 말하면 됩니다.</p>' +
+  return '<section class="wrap" style="padding-top:36px"><h1 style="font-size:36px;font-weight:900;color:var(--navy)">연습장</h1><p class="lead" style="font-size:17px">창업자의 방에 들어가기 전에 두 가지 도구를 먼저 써 봅니다. 저울은 빈 접시를 찾고, 블록은 네 칸의 자리를 찾습니다.</p><h2 class="gh" style="margin-top:32px">저울 달기</h2><p class="lead" style="font-size:15px">한쪽 접시만 찬 말은 기운 말입니다. 빈 접시를 채워 다시 말하면 됩니다.</p>' +
     '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(330px,1fr))">' + [0, 1, 2].map(function (i) { return '<div id="demo' + i + '">' + demo(i) + '</div>'; }).join('') + '</div>' +
     '<div class="blk wonb won" style="margin-top:28px"><h2>중급의 반대쪽 접시</h2><p style="font-size:15.5px"><b>지호</b>　“우리 반은 단체 줄넘기에 나가야 해. 지난주 사흘 연습에 8개에서 23개까지 늘었어.”<br><b>민서</b>　“그건 아니지 않아? 작년에 줄넘기 꼴찌였잖아.”</p>' + won('민서의 반론은 사실일세. 사실인 반론을 아니라고 우기면 말이 무너지네. 그 사실은 받아들이고, 그 사실이 왜 올해의 결론을 막지 못하는지를 다른 사실로 보이시게.') +
     '<p style="font-size:15.5px"><b>반론에 답</b>　“작년에 꼴찌였던 건 맞아. 그런데 작년에는 대회 전에 한 번도 맞춰 보지 않았고, 올해는 사흘 연습으로 벌써 23개까지 왔어.”</p><div><a class="btn sm" href="#/library/all/ms">중급 방에서 해 보기</a></div></div>' +
-    '<a class="card" href="https://logic-factory.vercel.app/" target="_blank" rel="noopener" style="margin-top:28px"><div class="meta"><span>함께 쓰는 연습장 · 시범판</span><span>새 창에서 열림</span></div><div class="tt">삼지작법 논리공장</div><div class="sb">문장 블록을 이어 붙여 프렙·아하·크립을 조립하고, ‘버그 확인’으로 고칠 문장을 찾습니다. 창업자의 방에 있는 블록 조립을 더 해 보고 싶을 때 씁니다.</div></a>' +
+    '<h2 class="gh">블록 조립</h2><p class="lead" style="font-size:15px">비슷해 보이는 함정 문장이 섞여 있습니다. 블록을 눌러 네 칸에 넣고 ‘버그 확인’을 누르면, 빨간 점선이 고칠 곳을 알려 줍니다.</p><div style="display:flex;flex-direction:column;gap:18px;margin-top:18px">' + practiceBlocks() + '</div>' +
+    '<a class="card" href="https://logic-factory.vercel.app/" target="_blank" rel="noopener" style="margin-top:18px"><div class="meta"><span>함께 쓰는 연습장 · 시범판</span><span>새 창에서 열림</span></div><div class="tt">더 조립해 보기 · 삼지작법 논리공장</div><div class="sb">블록 조립만 모아 둔 연습 사이트입니다. 창고를 하나씩 열며 프렙·아하·크립을 조립합니다.</div></a>' +
     '<div class="scroll" style="margin-top:28px"><table><tr><th>저울</th><th>삼지작법</th><th>갈라내는 것</th><th>한쪽만 채운 말은</th></tr><tr><td><b>사실과 생각</b></td><td>프렙</td><td>확인된 일 / 내 판단</td><td>믿음을 얻지 못한다</td></tr><tr><td><b>이해와 행동</b></td><td>아하</td><td>알아듣는 것 / 하게 되는 것</td><td>고개만 끄덕이게 하고 끝난다</td></tr><tr><td><b>손실과 이익</b></td><td>크립</td><td>그대로 두면 잃는 것 / 바꾸면 얻는 것</td><td>겁만 주거나, 자랑으로 들린다</td></tr></table></div></section>';
 }
 
@@ -267,6 +301,7 @@ function record() {
   return '<section class="wrap" style="padding-top:36px"><h1 style="font-size:36px;font-weight:900;color:var(--navy)">내 기록</h1><p class="lead" style="font-size:17px">처음 한 말과 다시 한 말을 나란히 놓습니다. 단계를 바꿔도 기록은 그대로 남습니다.</p>' +
     (last ? '<a class="card" href="#/room/' + last.id + '/' + nextStep(last.id) + '" style="margin-top:22px;background:var(--navy);color:#fff;border:0;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:24px 26px"><div><div class="small" style="color:#F2D9A0;font-weight:700">이어 하기 · ' + LV[last.level].ko + '</div><div style="font-size:22px;font-weight:900">' + h(last.name) + '의 방</div><div class="small" style="color:#E4EAF3">다섯 걸음 가운데 ' + doneN(rs(last.id)) + '걸음을 마쳤습니다</div></div><span class="btn" style="background:#fff;color:var(--navy);border-color:#fff">이어서 하기 →</span></a>' : '') +
     (cards ? '<h2 style="margin-top:44px;font-size:26px;font-weight:900;color:var(--navy)">내 말이 달라진 곳</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">' + cards + '</div>' : '') +
+    '<h2 style="margin-top:44px;font-size:26px;font-weight:900;color:var(--navy)">도장판</h2><p class="lead" style="font-size:15px">방의 다섯 걸음을 마치고 카드를 저장하면 도장이 찍힙니다.</p><div class="stamps">' + D.order.map(function (id) { var r = D.rooms[id], n = doneN(S.rooms[id]); return '<a class="stamp ' + r.form + (n >= NS ? ' on' : '') + '" href="#/room/' + id + '"><span class="seal">' + (n >= NS ? '말했다' : n + '/' + NS) + '</span><span class="sn">' + h(r.short) + '</span><span class="sl">' + LV[r.level].ko + ' · ' + FORMS[r.form].ko + '</span></a>'; }).join('') + '</div>' +
     '<h2 style="margin-top:44px;font-size:26px;font-weight:900;color:var(--navy)">다녀온 방</h2><div style="margin-top:16px">' + table + '</div>' +
     '<h2 style="margin-top:44px;font-size:26px;font-weight:900;color:var(--navy)">말하기 성장표</h2><p class="lead" style="font-size:15px">1 아직 어렵다 · 2 가끔 한다 · 3 스스로 한다. 점수가 아니라 달라진 곳을 보는 표입니다.</p><div style="margin-top:16px">' + grow + '</div>' +
     '<div class="row noprint" style="margin-top:28px"><button class="btn ghost sm" data-act="print">인쇄하기</button><button class="btn ghost sm" data-act="export">기록 내려받기</button><label class="btn ghost sm" style="cursor:pointer">기록 불러오기<input type="file" accept="application/json" data-import style="position:absolute;width:1px;height:1px;opacity:0"></label><button class="btn ghost sm" data-act="reset" style="--c:var(--red)">기록 모두 지우기</button></div><p class="small mute" id="rec-msg" role="status" style="margin-top:10px"></p></section>';
@@ -291,7 +326,7 @@ function notFound() { return '<section class="wrap" style="padding-top:60px"><h1
 
 /* ---------- 길 찾기 ---------- */
 function render(keepScroll) {
-  clearInterval(tick);
+  clearInterval(tick); if (!keepScroll && REC && REC.state === 'recording') REC.stop();
   var p = location.hash.replace(/^#\/?/, '').split('/'), page = p[0] || '', html, nav = page; CUR = null;
   if (page === '') html = home();
   else if (page === 'elem' || page === 'ms') html = levelPage(page);
@@ -319,7 +354,7 @@ app.addEventListener('input', function (e) {
 });
 app.addEventListener('change', function (e) {
   var t = e.target;
-  if (t.hasAttribute && t.hasAttribute('data-import') && t.files[0]) { var fr = new FileReader(); fr.onload = function () { try { var o = JSON.parse(fr.result); if (!o || typeof o.rooms !== 'object') throw 0; S = o; S.growth = S.growth || {}; save(); render(true); msg('rec-msg', '기록을 불러왔습니다.'); } catch (x) { msg('rec-msg', '불러올 수 없는 파일입니다. 이 사이트에서 내려받은 기록 파일인지 확인해 주세요.'); } }; fr.readAsText(t.files[0]); }
+  if (t.hasAttribute && t.hasAttribute('data-import') && t.files[0]) { var fr = new FileReader(); fr.onload = function () { try { var o = JSON.parse(fr.result); if (!o || typeof o.rooms !== 'object') throw 0; S = o; S.growth = S.growth || {}; S.practice = S.practice || {}; save(); render(true); msg('rec-msg', '기록을 불러왔습니다.'); } catch (x) { msg('rec-msg', '불러올 수 없는 파일입니다. 이 사이트에서 내려받은 기록 파일인지 확인해 주세요.'); } }; fr.readAsText(t.files[0]); }
 });
 function msg(id, t) { var e = document.getElementById(id); if (e) e.textContent = t; }
 app.addEventListener('submit', function (e) {
@@ -333,18 +368,21 @@ app.addEventListener('click', function (e) {
   if (act === 'demo') { demoOn[i] = v === '1'; var box = document.getElementById('demo' + i); if (box) { box.innerHTML = demo(+i); var nb = box.querySelector('button:not([disabled])'); if (nb) nb.focus(); } }
   else if (act === 'lf') { LF[b.getAttribute('data-key')] = v; render(true); }
   else if (act === 'sift' && CUR) { var st = rs(CUR); st.sift = st.sift || {}; st.sift[i] = v; save(); render(true); }
-  else if (act === 'blk' && CUR) { var s1 = rs(CUR); s1.blk = s1.blk || [null, null, null, null]; var e1 = s1.blk.indexOf(null); if (e1 >= 0) { s1.blk[e1] = +i; s1.blkChecked = false; save(); render(true); } }
-  else if (act === 'unblk' && CUR) { var s2 = rs(CUR); s2.blk[+i] = null; s2.blkChecked = false; save(); render(true); }
-  else if (act === 'blkreset' && CUR) { var s3 = rs(CUR); s3.blk = [null, null, null, null]; s3.blkChecked = false; save(); render(true); }
-  else if (act === 'blkcheck' && CUR) { var s4 = rs(CUR), r4 = D.rooms[CUR]; s4.blk = s4.blk || [null, null, null, null]; s4.blkChecked = true; if (blockGame(r4, s4, ['', '', '', '']).ok) s4.shown = true; save(); render(true); }
+  else if (act === 'blk' || act === 'unblk' || act === 'blkreset' || act === 'blkcheck') { var pid = b.getAttribute('data-p'), pr = D.rooms[pid] || PRACTICE[pid]; if (!pr) return; var bs = D.rooms[pid] ? rs(pid) : (S.practice[pid] = S.practice[pid] || {}); bs.blk = bs.blk || [null, null, null, null];
+    if (act === 'blk') { var e1 = bs.blk.indexOf(null); if (e1 < 0) return; bs.blk[e1] = +i; bs.blkChecked = false; }
+    else if (act === 'unblk') { bs.blk[+i] = null; bs.blkChecked = false; }
+    else if (act === 'blkreset') { bs.blk = [null, null, null, null]; bs.blkChecked = false; }
+    else { bs.blkChecked = true; if (D.rooms[pid] && blockGame(pr, bs, ['', '', '', '']).ok) bs.shown = true; }
+    save(); render(true); }
   else if (act === 'show' && CUR) { rs(CUR).shown = true; save(); render(true); }
   else if (act === 'copy' && CUR) { var tx = [0, 1, 2, 3, 4].map(function (n) { return gp(rs(CUR), 'speak.cells.' + n); }).filter(Boolean).join('\n'); if (!tx) msg('copy-msg', '아직 적은 글이 없습니다.'); else if (navigator.clipboard) navigator.clipboard.writeText(tx).then(function () { msg('copy-msg', '복사했습니다.'); }, function () { msg('copy-msg', '복사하지 못했습니다. 직접 골라 복사해 주세요.'); }); else msg('copy-msg', '이 브라우저에서는 복사 단추를 쓸 수 없습니다.'); }
   else if (act === 'reveal' && CUR) { rs(CUR).reveal = !rs(CUR).reveal; save(); render(true); }
   else if (act === 'timer') timer(+b.getAttribute('data-sec'));
+  else if (act === 'rec') record1(b);
   else if (act === 'grow') { var g = S.growth[i] = S.growth[i] || {}; g[b.getAttribute('data-t')] = +v; save(); render(true); }
   else if (act === 'print') window.print();
   else if (act === 'export') { var blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'balance3-기록.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); }
-  else if (act === 'reset') { if (b.getAttribute('data-sure')) { S = { rooms: {}, growth: {} }; save(); render(true); msg('rec-msg', '기록을 모두 지웠습니다.'); } else { b.setAttribute('data-sure', '1'); b.textContent = '정말 지우려면 한 번 더 누르기'; } }
+  else if (act === 'reset') { if (b.getAttribute('data-sure')) { S = { rooms: {}, growth: {}, practice: {} }; save(); render(true); msg('rec-msg', '기록을 모두 지웠습니다.'); } else { b.setAttribute('data-sure', '1'); b.textContent = '정말 지우려면 한 번 더 누르기'; } }
 });
 render(false);
 })();
