@@ -25,6 +25,7 @@ def elem(d):
         pre=b.get('pre'), words=b.get('words', []), story=e['story'], timeline=b.get('timeline', []),
         know=b.get('know'), talk=b.get('adult', []), qs=b.get('qs', []), cells=e['cells'],
         real=b.get('real', ''), fixed=b.get('fixed', ''), more=b.get('more', ''), game=b.get('game'),
+        blocks=[dict(cell=b['cell'], right=b['right'], trap=b['trap'], why=b.get('trapWhy', '')) for b in e.get('blocks', [])],
         sift=[{'text': s['text'], 'left': bool(s['fact'])} for s in e['sift']], siftNote='',
         monk=d.get('scaleNote', {}).get('elem', ''),
         choose=dict(chosen=e['choose']['chosen'], dropped=e['choose']['dropped'], why=d['choose']['elem'].get('why', ''), loss=''),
@@ -56,7 +57,18 @@ def main():
     opened = {key(r['name']) for r in rooms.values()}
     roster = [dict(round=f['round'], name=f['name'], co=f['co'], form=KO.get(f['form'], ''), title=f['title'] or '', sub=f['sub'] or '')
               for f in load(os.path.join(ROOT, 'content/roster99.json'))['founders'] if key(f['name']) not in opened]
-    data = dict(order=order, rooms=rooms, roster=roster, reading=load(os.path.join(ROOT, 'content/reading.json')))
+    rd = load(os.path.join(ROOT, 'content/reading.json'))
+    # 사이트에서는 '왜 이 시리즈인가'와 '왜 말하기인가'를 '왜 BALANCE 3인가' 하나로 묶는다 (책 원고는 그대로 둔다)
+    secs, merged = [], None
+    for sec in rd['sections']:
+        if sec['title'] == '왜 이 시리즈인가':
+            merged = dict(title='왜 BALANCE 3인가', html=sec['html']); secs.append(merged)
+        elif sec['title'] == '왜 말하기인가' and merged:
+            merged['html'] += '<h3>왜 말하기인가</h3>' + sec['html']
+        else:
+            secs.append(sec)
+    rd['sections'] = secs
+    data = dict(order=order, rooms=rooms, roster=roster, reading=rd, readingMs=load(os.path.join(ROOT, 'content/reading_ms.json')))
     out = os.path.join(ROOT, 'public/data.js')
     open(out, 'w', encoding='utf-8').write('window.B3DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print('방', len(rooms), order, '· 명단(조사 중)', len(roster), '·', os.path.getsize(out) // 1024, 'KB')
