@@ -219,3 +219,27 @@ details.acc .reading{padding:0 4px 22px 0}
 @media (max-width:760px){.nav{order:3;flex:1 0 100%;justify-content:flex-start;gap:8px 0}.ng{padding:0 10px}.nav a{padding:8px 8px;font-size:14.5px}.nl{padding-left:8px}.nav a.util{margin-left:auto}.before{grid-template-columns:1fr}.gap{min-width:90px}.subgo{max-width:none}}
 @media (prefers-reduced-motion:reduce){.ai:before,.ai:after{transition:none}html{scroll-behavior:auto}}
 @media (max-width:760px){.nl{display:none}.nav{align-items:center;gap:2px 0}.ng{padding:0 6px}.ng:first-child{padding-left:0}.nav a.util{padding:8px 0 8px 8px}.subtabs a,.subtabs button{padding:10px 10px}}
+
+.b1{font-size:21px;letter-spacing:4px}.b2{font-size:15px}
+.dd{position:relative;display:flex}.cv{display:inline-block;width:6px;height:6px;margin:0 0 3px 7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);opacity:.6}
+.ddm{display:none;position:absolute;left:0;top:100%;z-index:8;min-width:210px;padding:6px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);box-shadow:0 10px 24px rgba(31,58,95,.12)}
+.dd:hover .ddm,.dd:focus-within .ddm{display:block}
+.nav .ddm a{display:block;padding:10px 12px;border:0;border-radius:4px;font-size:15px;white-space:nowrap}.nav .ddm a:hover{background:var(--sand);color:var(--navy)}.ddm a span{display:block;font-size:12.5px;font-weight:500;color:var(--mute)}
+@media (max-width:760px){.ddm{display:none!important}.cv{display:none}.b1{font-size:18px;letter-spacing:3px}.b2{font-size:14px}}
+
+/* 연습 카드의 머리 줄을 하나로 */
+.pgame{gap:14px}
+.eb{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ebt{font-size:14px;font-weight:900;letter-spacing:0;color:var(--c);background:none;padding:0;border-radius:0}
+.ebn{margin:0;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.sit h3{font-size:19px;font-weight:900;line-height:1.5}.grid.g3c .sit{min-height:57px}.sit p{font-size:15px;line-height:1.7}
+.pan{min-height:0;padding:12px 14px}.pan h4{font-size:13px}.pan .v{font-size:15.5px;margin-top:4px}
+.cap{font-size:13.5px;color:var(--mute);line-height:1.6}
+.hear{font-size:15px}.hear b{margin-right:10px}
+.frame{font-size:17px}
+.reb,.clm{margin-top:8px;padding:10px 14px;font-size:15px;line-height:1.7}.reb{background:var(--wont);border-left:4px solid var(--won)}.clm{background:var(--sand);border-left:4px solid var(--c)}
+.reb b,.clm b{display:block;font-size:12.5px}.reb b{color:var(--won)}.clm b{color:var(--c)}
+.lvsw{flex:none;display:flex;border:1.5px solid var(--navy);border-radius:999px;overflow:hidden;background:#fff}
+.lvsw a{padding:9px 22px;font-size:15px;font-weight:900;color:var(--c)}.lvsw a.on{background:var(--c);color:#fff}
+.sub.pr{background:var(--sand)}.sub.pr .subt h1{color:var(--navy)}
+.band .pgame{border-top:0;border-radius:8px}
