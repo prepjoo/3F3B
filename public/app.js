@@ -47,11 +47,10 @@ function okbar(t) { return '<div class="okbar" role="status"><b>OK</b><span>' + 
 function badbar(t) { return '<div class="badbar" role="status">' + t + '</div>'; }
 function monk(t) { return '<div class="say"><img src="img/samjang_icon.png" alt=""><div><b>삼장법사</b><br>' + t + '</div></div>'; }
 function won(t) { return '<div class="say won"><img src="img/wonhyo_icon.png" alt=""><div><b>원효대사</b><br>' + t + '</div></div>'; }
-function roomCard(r) {
+function roomCard(r, where) {
   var f = FORMS[r.form], st = S.rooms[r.id], n = doneN(st);
-  return '<a class="card ' + r.form + '" href="#/room/' + r.id + '"><div class="meta"><span class="fc">' + f.say + ' · ' + f.ko + '</span><span>' + LV[r.level].ko + (r.page ? ' · 책 ' + r.page + '쪽' : '') + '</span></div>' +
-    '<div class="nm">' + h(r.name) + ' <span class="mute" style="font-weight:400">· ' + h(r.company) + '</span></div><div class="tt">' + h(r.title) + '</div><div class="sb">' + h(r.sub) + '</div>' +
-    (n ? '<div class="small fc" style="font-weight:700">' + (n >= NS ? '도장 받음' : n + ' / ' + NS + ' 걸음') + '</div>' : '') + '</a>';
+  return '<a class="card rc ' + r.form + '" href="#/room/' + r.id + '"><div class="nm">' + h(r.name) + '</div><div class="tt">' + h(r.title) + '</div>' +
+    '<div class="rcf">' + (where === 'lib' ? '<span class="fc">' + f.ko + '</span><span>' + LV[r.level].ko + '</span>' : '<span>' + h(r.company) + '</span>') + (n ? '<span class="rcp">' + (n >= NS ? '도장 받음' : n + ' / ' + NS) + '</span>' : '') + '</div></a>';
 }
 function bookForm() {
   return '<form class="inline" data-form="book"><div class="field"><label for="bk-lv">단계</label><select id="bk-lv" name="lv"><option value="elem">초급</option><option value="ms">중급</option></select></div>' +
@@ -88,26 +87,25 @@ function home() {
   var last = lastRoom();
   return '<div class="wrap hero"><div class="txt"><div class="kick">삼지작법으로 창업자처럼 말하기</div><h1>답은 AI가 씁니다.<br>“그래서요?”에는<br>누가 답합니까?</h1>' +
     '<p>자료 조사와 과제는 AI로 5분이면 끝납니다. 그런데 마주 앉아 생각을 물으면 묵묵부답입니다. <b>BALANCE 3</b>에서는 답을 찾지 않습니다. 삼지작법으로 내 생각을 내 말로 만드는 연습을 합니다.</p>' +
-    '<div class="cta">' + (last ? '<a class="btn" href="#/room/' + last.id + '">' + h(last.short) + '의 방 이어 하기</a>' : '<a class="btn" href="#try">30초로 해 보기</a>') + '<a class="btn ghost" href="#doors">단계 고르기</a></div></div>' +
+    '<div class="cta">' + (last ? '<a class="btn" href="#/room/' + last.id + '">' + h(last.short) + '의 방 이어 하기</a>' : '') + '<a class="btn' + (last ? ' ghost' : '') + '" href="#doors">창업자처럼 말하기</a></div></div>' +
     '<div class="pic"><img class="solo" src="img/samjang.png" alt="양팔저울을 든 삼장법사"></div></div>' +
-    '<section class="band" id="try"><div class="wrap in"><div class="l"><div class="kick">30초 체험</div><h2>이 말은 왜 안 통할까요?</h2><p>빈 접시를 채우면 같은 말이 믿을 만한 말이 됩니다. 저울은 점수를 매기지 않고, 어느 접시가 비었는지만 알려 줍니다.</p></div><div class="r" id="demo0">' + demo(0) + '</div></div></section>' +
-    '<section class="wrap sec" id="doors"><h2>어떤 질문에 답하고 싶나요?</h2><div class="doors">' +
+    '<section class="wrap sec" id="doors"><h2>창업자처럼 말하기</h2><p class="lead">세상을 바꾼 창업자도 처음에는 한 사람 앞에서 자기 생각을 말해야 했습니다. 그 장면을 읽고, 같은 틀로 내 생각을 말해 봅니다.</p><div class="doors">' +
     door('elem', '“왜 그렇게 생각해?”', '둘 중 하나를 고르는 건 쉽습니다. 까닭을 대는 순간부터가 말하기입니다. 고르고, 까닭을 붙여, 30초로 말합니다.', '초등 고학년부터 · 창업자 10명') +
     door('ms', '“그건 아니지 않아?”', '준비한 말은 누구나 합니다. 준비하지 않은 질문 앞에서 말이 갈립니다. 가장 센 반론을 미리 불러 놓고 30초로 답합니다.', '중·고등학생부터 · 창업자 2명 (1부)') + '</div></section>' +
-    '<section class="wrap sec"><div class="strip"><a href="#/book"><b>책에서 왔어요</b><span>쪽 번호를 넣으면 그 방, 그 단계로 갑니다</span></a><a href="#/guide"><b>부모·선생님께</b><span>“틀렸어” 대신 “둘째 칸이 비었네”</span></a><a href="#/scale"><b>저울달기</b><span>빈 접시를 찾는 연습을 창업자 없이 바로</span></a><a href="#/factory"><b>논리공장</b><span>문장 블록으로 네 칸을 조립합니다</span></a></div></section>';
+    '<section class="wrap sec"><div class="strip s5"><a href="#/library"><b>서재</b><span>창업자의 방을 한곳에서 찾습니다</span></a><a href="#/scale"><b>저울달기</b><span>말에서 빈 접시를 찾는 연습</span></a><a href="#/factory"><b>논리공장</b><span>문장 블록으로 말을 조립하는 연습</span></a><a href="#/record"><b>내 기록</b><span>내 카드와 도장, 성장표</span></a><a href="#/guide"><b>부모·선생님</b><span>함께 읽는 법과 책을 펴기 전에</span></a></div></section>';
 }
 function levelPage(lv) {
   var ms = lv === 'ms', rooms = D.order.map(function (id) { return D.rooms[id]; }).filter(function (r) { return r.level === lv; }), last = lastRoom();
   var head = ms ? ['중급 · 반박에 답하기', '“그건 아니지 않아?”<br>진짜 말하기는<br>여기서 시작된다', '발표를 잘 마쳤는데 한 친구가 손을 든다. 그 한마디에 말이 멈춘다. 중급은 창업자가 반대와 거절을 받은 장면을 읽고, 내 주장에 올 가장 센 반론에 답하는 연습을 한다.']
     : ['초급 · 고르고 말하기', '30초면 돼요.<br>고르고, 까닭을 붙여,<br>내 말로', '세상을 바꾼 창업자도 처음에는 한 사람 앞에서 자기 생각을 말해야 했어요. 그 장면을 네 칸으로 읽고, 내 아이디어를 30초로 말해 봐요.'];
   var forms = ['prep', 'aha', 'crib'].map(function (k) { var f = FORMS[k], list = rooms.filter(function (r) { return r.form === k; });
-    return '<div class="fsec ' + k + '"><div class="fhead"><img src="img/' + f.icon + '_icon.png" alt=""><div><div class="fq">' + f.ask + '</div><div class="fn">' + f.say + ' · ' + f.ko + ' ' + f.en + ' · ' + f.scale + ' 저울 · 길동무 ' + f.mate + '</div></div></div>' +
-      (list.length ? '<div class="grid" style="margin-top:14px">' + list.map(roomCard).join('') + '</div>' : '<p class="small mute" style="margin-top:10px">이 틀의 ' + LV[lv].ko + ' 방은 준비 중' + (ms ? '이다.' : '이에요.') + '</p>') + '</div>'; }).join('');
+    return '<div class="fsec ' + k + '"><div class="fhead"><img src="img/' + f.icon + '_icon.png" alt=""><div><div class="fn">' + f.ko + '</div><div class="fq">' + f.ask + '</div></div></div>' +
+      (list.length ? '<div class="grid" style="margin-top:14px">' + list.map(function (r) { return roomCard(r); }).join('') + '</div>' : '<p class="small mute" style="margin-top:10px">이 틀의 ' + LV[lv].ko + ' 방은 준비 중' + (ms ? '이다.' : '이에요.') + '</p>') + '</div>'; }).join('');
   var q = ms ? '“그건 아니지 않아?”' : '“왜 그렇게 생각해?”', go = last && last.level === lv ? last : rooms[0];
   var extra = '<a class="subgo" href="#/room/' + go.id + '"><span>' + (go === last ? '이어 하기' : '처음이라면') + '</span><b>' + h(go.short) + '의 방</b><i>' + h(go.title) + '</i><em>들어가기 →</em></a>';
   return subhead('lv-' + lv, '<b>' + LV[lv].ko + '</b>', '<span class="lvb">' + LV[lv].ko + '</span>' + q + (ms ? '에 답한다' : '에 답해요'), head[2],
       [['rooms', '방 고르기'], ['walk', '다섯 걸음'], ['#/book', '책에서 왔어요', 'link'], ['#/guide', '책을 펴기 전에', 'link']], extra) +
-    '<section class="wrap sec lv-' + lv + '" id="rooms" style="padding-top:36px"><h2>' + (ms ? '어떤 말을 연습할까' : '어떤 말을 연습할까요?') + '</h2><p class="lead">' + (ms ? '듣는 사람이 속으로 묻는 질문에 따라 틀이 달라진다.' : '듣는 사람이 속으로 묻는 질문에 따라 말하는 순서가 달라져요.') + '</p>' + forms + '</section>' +
+    '<section class="wrap sec lv-' + lv + '" id="rooms" style="padding-top:36px"><h2>창업자처럼 말하기</h2><p class="lead">' + (ms ? '듣는 사람이 속으로 묻는 질문에 따라 틀이 달라진다. 방 하나를 골라 들어간다.' : '듣는 사람이 속으로 묻는 질문에 따라 말하는 순서가 달라져요. 방 하나를 골라 들어가요.') + '</p>' + forms + '</section>' +
     '<section class="wrap sec lv-' + lv + '" id="walk"><h2>창업자 한 명, 다섯 걸음</h2>' + (ms ? '<div class="duo2">' + monk('나는 묻고 저울에 달 터이니, 반대쪽 접시는 원효대사께 맡기겠네.') + won('나는 답을 주지 않네. 자네의 주장을 거울에 비춰 볼 뿐일세.') + '</div>' : '') + '<ol class="walk">' + STEPDESC[lv].map(function (t, i) { return '<li><b>' + STEPS[i][1] + '</b><span>' + t + '</span></li>'; }).join('') + '</ol></section>' +
     '<section class="wrap sec"><div class="strip"><a href="#/scale' + (ms ? '/ms' : '') + '"><b>저울달기</b><span>' + (ms ? '반대쪽 접시에 답을 올리는 연습' : '방에 들어가기 전에 저울부터') + '</span></a><a href="#/factory' + (ms ? '/ms' : '') + '"><b>논리공장</b><span>' + (ms ? '네 칸과 반론에 답하는 한 칸 조립' : '블록으로 네 칸 조립하기') + '</span></a><a href="#/' + (ms ? 'elem' : 'ms') + '"><b>' + (ms ? '초급으로' : '중급으로') + '</b><span>' + (ms ? '“왜 그렇게 생각해?”에 답하기' : '“그건 아니지 않아?”에 답하기') + '</span></a></div></section>';
 }
@@ -117,18 +115,18 @@ function nextStep(id) { var d = rs(id).done; for (var i = 0; i < NS; i++) if (!d
 /* ---------- 서재 ---------- */
 var LF = { form: 'all', lv: 'all', q: '' };
 function library() {
-  var forms = [['all', '전체'], ['prep', '믿게 하는 말 · 프렙'], ['aha', '움직이게 하는 말 · 아하'], ['crib', '귀 기울이게 하는 말 · 크립']], lvs = [['all', '전체'], ['elem', '초급'], ['ms', '중급']];
+  var forms = [['all', '전체'], ['prep', '프렙'], ['aha', '아하'], ['crib', '크립']], lvs = [['all', '전체'], ['elem', '초급'], ['ms', '중급']];
   var q = LF.q.trim().toLowerCase(), hit = function (s) { return !q || s.toLowerCase().indexOf(q) >= 0; };
   var open = D.order.map(function (id) { return D.rooms[id]; }).filter(function (r) { return (LF.form === 'all' || r.form === LF.form) && (LF.lv === 'all' || r.level === LF.lv) && hit(r.name + r.company + r.title); });
   var wait = D.roster.filter(function (r) { return (LF.form === 'all' || r.form === LF.form) && hit(r.name + r.co + r.title); });
   var pills = function (list, key) { return list.map(function (x) { return '<button class="pill" data-act="lf" data-key="' + key + '" data-v="' + x[0] + '" aria-pressed="' + (LF[key] === x[0]) + '">' + x[1] + '</button>'; }).join(''); };
   return '<section class="wrap" style="padding-top:36px"><h1 style="font-size:36px;font-weight:900;color:var(--navy)">창업자 서재</h1><p class="lead" style="font-size:17px">처음으로 설명해야 했던 사람들의 장면입니다. 창업자 본인의 말이 기록으로 확인된 방만 열고, 나머지는 ‘조사 중’으로 둡니다.</p>' +
-    '<div class="row" style="margin-top:22px;gap:10px 22px"><div class="row"><b class="small">어떤 말</b>' + pills(forms, 'form') + '</div><div class="row"><b class="small">단계</b>' + pills(lvs, 'lv') + '</div></div>' +
+    '<div class="row" style="margin-top:22px;gap:10px 22px"><div class="row"><b class="small">틀</b>' + pills(forms, 'form') + '</div><div class="row"><b class="small">단계</b>' + pills(lvs, 'lv') + '</div></div>' +
     '<div class="field" style="max-width:340px;margin-top:14px"><label for="lq">이름·회사로 찾기</label><input id="lq" type="text" data-lq value="' + h(LF.q) + '" placeholder="예: 교보문고"></div>' +
     '<p class="small mute" role="status" style="margin-top:14px">열린 방 ' + open.length + '개' + (wait.length ? ' · 조사 중 ' + wait.length + '명' : '') + '</p>' +
-    (open.length ? '<div class="grid" style="margin-top:12px">' + open.map(roomCard).join('') + '</div>' : '<p style="margin-top:12px">조건에 맞는 열린 방이 없습니다.</p>') + '</section>' +
+    (open.length ? '<div class="grid" style="margin-top:12px">' + open.map(function (r) { return roomCard(r, 'lib'); }).join('') + '</div>' : '<p style="margin-top:12px">조건에 맞는 열린 방이 없습니다.</p>') + '</section>' +
     (wait.length ? '<section class="waitband"><div class="wrap"><h2>조사 중인 창업자</h2><p class="lead" style="font-size:15px">아직 방이 열리지 않았습니다. 제목은 가안이며, 본인의 발언으로 확인한 뒤에 이야기를 싣습니다.</p><div class="grid" style="margin-top:14px">' +
-      wait.map(function (r) { var f = FORMS[r.form]; return '<div class="card wait ' + (r.form || '') + '"><div class="meta"><span class="fc">' + (f ? f.say + ' · ' + f.ko : '틀은 조사 뒤에 정함') + '</span><span>조사 중</span></div><div class="nm">' + h(r.name) + ' <span class="mute" style="font-weight:400">· ' + h(r.co) + '</span></div><div class="tt" style="font-size:17px">' + h(r.title) + '</div><div class="sb">' + h(r.sub) + '</div></div>'; }).join('') + '</div></div></section>' : '');
+      wait.map(function (r) { var f = FORMS[r.form]; return '<div class="card rc wait ' + (r.form || '') + '"><div class="nm">' + h(r.name) + '</div><div class="tt">' + h(r.title) + '</div><div class="rcf"><span class="fc">' + (f ? f.ko : '틀 미정') + '</span><span>조사 중</span></div></div>'; }).join('') + '</div></div></section>' : '');
 }
 
 /* ---------- 방 ---------- */
@@ -346,13 +344,12 @@ function record() {
     '<div class="scroll" style="margin-top:12px"><table><tr><th></th><th>시작 전</th><th>마친 뒤</th><th>한 달 뒤</th></tr>' + GROW[glv].map(function (g, i) { var k = growKey(glv, i); return '<tr><td><b>' + g[0] + '</b><br><span class="small mute">' + g[1] + '</span></td>' + [0, 1, 2].map(function (t) { var v = (S.growth[k] || (glv === 'ms' ? S.growth[i] : null) || {})[t]; return '<td><div class="g3" role="group" aria-label="' + g[0] + '">' + [1, 2, 3].map(function (n) { return '<button data-act="grow" data-i="' + k + '" data-t="' + t + '" data-v="' + n + '" aria-pressed="' + (v === n) + '">' + n + '</button>'; }).join('') + '</div></td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
   return '<section class="wrap" style="padding-top:36px"><h1 style="font-size:36px;font-weight:900;color:var(--navy)">내 기록</h1><p class="lead" style="font-size:17px">내가 남긴 카드와 도장, 달라진 내 말을 한곳에서 봅니다. 가입이 없어서 기록은 이 기기의 이 브라우저에만 남습니다.</p>' +
     (last ? '<a class="card" href="#/room/' + last.id + '/' + nextStep(last.id) + '" style="margin-top:22px;background:var(--navy);color:#fff;border:0;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:24px 26px"><div><div class="small" style="color:#F2D9A0;font-weight:700">이어 하기 · ' + LV[last.level].ko + '</div><div style="font-size:22px;font-weight:900">' + h(last.name) + '의 방</div><div class="small" style="color:#E4EAF3">다섯 걸음 가운데 ' + doneN(rs(last.id)) + '걸음을 마쳤습니다</div></div><span class="btn" style="background:#fff;color:var(--navy);border-color:#fff">이어서 하기 →</span></a>' : '') +
-    '<h2 class="gh" id="cards">내 카드</h2><p class="lead" style="font-size:15px">방의 다섯째 걸음 ‘남기기’에서 적은 카드가 여기에 모입니다. 따로 저장 단추를 누르지 않아도 적는 대로 이 기기에 남고, ‘저장하고 도장 받기’를 누르면 도장이 찍힙니다.</p>' + (cards ? '<div class="mycards">' + cards + '</div>' : '<div class="box" style="margin-top:16px"><p style="font-size:15.5px">아직 카드가 없습니다. 방 하나를 골라 다섯 걸음을 걸으면 첫 카드가 생깁니다.</p><p style="margin-top:12px"><a class="btn sm" href="#/elem">초급 방 고르기</a></p></div>') +
+    '<h2 class="gh" id="cards">내 카드</h2><p class="lead" style="font-size:15px">쓴 카드는 여기에 모입니다. 적는 대로 이 기기에 남습니다.</p>' + '<form class="wcard noprint" id="write" data-form="wcard"><div><b>카드 쓰기</b><p>카드는 창업자의 방 다섯째 걸음 ‘남기기’에서 씁니다. 방을 고르면 그 카드로 바로 갑니다.</p></div><div class="field"><label for="wc-room">어느 방의 카드</label><select id="wc-room" name="room">' + D.order.map(function (id) { var r = D.rooms[id]; return '<option value="' + id + '"' + (last && last.id === id ? ' selected' : '') + '>' + h(r.short) + ' · ' + LV[r.level].ko + ' ' + (r.level === 'ms' ? '반박 카드' : '경험카드') + '</option>'; }).join('') + '</select></div><button class="btn" type="submit">카드 쓰러 가기</button></form>' + (cards ? '<div class="mycards">' + cards + '</div>' : '<div class="box" style="margin-top:16px"><p style="font-size:15.5px">아직 카드가 없습니다. 방 하나를 골라 다섯 걸음을 걸으면 첫 카드가 생깁니다.</p><p style="margin-top:12px"><a class="btn sm" href="#/elem">초급 방 고르기</a></p></div>') +
     '<h2 id="stamps" style="margin-top:44px;font-size:26px;font-weight:900;color:var(--navy)">도장판</h2><p class="lead" style="font-size:15px">방의 다섯 걸음을 마치고 카드를 저장하면 도장이 찍힙니다.</p><div class="stamps">' + D.order.map(function (id) { var r = D.rooms[id], n = doneN(S.rooms[id]); return '<a class="stamp ' + r.form + (n >= NS ? ' on' : '') + '" href="#/room/' + id + '"><span class="seal">' + (n >= NS ? '말했다' : n + '/' + NS) + '</span><span class="sn">' + h(r.short) + '</span><span class="sl">' + LV[r.level].ko + ' · ' + FORMS[r.form].ko + '</span></a>'; }).join('') + '</div>' +
     '<h2 style="margin-top:44px;font-size:26px;font-weight:900;color:var(--navy)">다녀온 방</h2><div style="margin-top:16px">' + table + '</div>' +
     '<h2 id="grow" style="margin-top:44px;font-size:26px;font-weight:900;color:var(--navy)">말하기 성장표</h2><p class="lead" style="font-size:15px">1 아직 어렵다 · 2 가끔 한다 · 3 스스로 한다. 점수가 아니라 달라진 곳을 보는 표입니다.</p><div style="margin-top:16px">' + grow + '</div>' +
-    '<h2 class="gh noprint">기록 옮기기와 지우기</h2><div class="moves noprint">' +
+    '<h2 class="gh noprint">남기기와 지우기</h2><div class="moves noprint">' +
     '<div><b>종이로 남기기</b><p>카드와 도장판, 성장표를 그대로 인쇄합니다. 인쇄 창에서 ‘PDF로 저장’을 고르면 파일로도 남습니다.</p><button class="btn ghost sm" data-act="print">인쇄하기</button></div>' +
-    '<div><b>다른 기기에서 이어 하기</b><p>① 이 기기에서 기록 파일을 받습니다. ② 그 파일을 메일이나 메신저로 다른 기기에 보냅니다. ③ 그 기기에서 이 화면을 열고 파일을 넣습니다. 브라우저 기록을 지우기 전에 받아 두면 되살릴 수도 있습니다.</p><div class="row"><button class="btn ghost sm" data-act="export">① 기록 파일 받기</button><label class="btn ghost sm" style="cursor:pointer">③ 기록 파일 넣기<input type="file" accept="application/json,.json" data-import style="position:absolute;width:1px;height:1px;opacity:0"></label></div><p class="small mute">파일 이름은 ‘balance3-기록.json’입니다. 열어서 읽는 파일이 아니라 옮기는 데만 쓰는 파일입니다.</p></div>' +
     '<div><b>처음부터 다시</b><p>이 기기에 남은 카드와 도장, 연습 기록을 모두 지웁니다. 되돌릴 수 없습니다.</p><button class="btn ghost sm" data-act="reset" style="--c:var(--red)">기록 모두 지우기</button></div></div><p class="small mute" id="rec-msg" role="status" style="margin-top:10px"></p></section>';
 }
 
@@ -408,6 +405,7 @@ app.addEventListener('change', function (e) {
 });
 function msg(id, t) { var e = document.getElementById(id); if (e) e.textContent = t; }
 app.addEventListener('submit', function (e) {
+  if (e.target.getAttribute('data-form') === 'wcard') { e.preventDefault(); location.hash = '#/room/' + e.target.room.value + '/keep'; return; }
   if (e.target.getAttribute('data-form') !== 'book') return; e.preventDefault();
   var lv = e.target.lv.value, pg = parseInt(e.target.pg.value, 10), to = lookup(lv, pg);
   if (to) location.hash = to; else msg('bk-msg', LV[lv].ko + ' 책 ' + pg + '쪽은 창업자의 방이 아닙니다. 창업자 이야기가 시작되는 쪽부터 넣어 주세요. 책 앞머리의 글은 ‘부모·선생님’에, 저울 연습은 ‘저울달기’에 있습니다.');

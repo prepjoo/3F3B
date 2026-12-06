@@ -243,3 +243,13 @@ details.acc .reading{padding:0 4px 22px 0}
 .lvsw a{padding:9px 22px;font-size:15px;font-weight:900;color:var(--c)}.lvsw a.on{background:var(--c);color:#fff}
 .sub.pr{background:var(--sand)}.sub.pr .subt h1{color:var(--navy)}
 .band .pgame{border-top:0;border-radius:8px}
+
+/* 방 카드와 틀 머리를 줄임 */
+.card.rc{gap:6px;padding:20px 22px;border-left:4px solid var(--c);border-radius:4px 8px 8px 4px}
+.card.rc .nm{font-size:14.5px;font-weight:700;color:var(--mute)}.card.rc .tt{font-size:19px;font-weight:900;line-height:1.45;color:var(--ink)}
+.rcf{display:flex;gap:10px;margin-top:6px;font-size:13px;color:var(--mute)}.rcf .fc{font-weight:900}.rcp{margin-left:auto;font-weight:900;color:var(--c)}
+.card.rc.wait{border-left-style:dashed}.card.rc.wait .tt{font-size:16.5px;color:#404040}
+.fhead{gap:12px}.fhead img{width:48px;height:48px}.fn{font-size:13px;font-weight:900;letter-spacing:1px;color:var(--c)}.fq{font-size:21px;line-height:1.35}
+.strip.s5{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.wcard{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;margin-top:18px;padding:22px 24px;background:var(--sand);border-left:5px solid var(--navy)}
+.wcard>div:first-child{flex:999 1 320px;min-width:0}.wcard b{font-size:18px}.wcard p{margin-top:4px;font-size:14.5px;line-height:1.7;color:#404040}.wcard .field{flex:1 1 240px}
