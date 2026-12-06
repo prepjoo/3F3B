@@ -16,15 +16,19 @@
 | `/#/elem` · `/#/ms` | 단계별 첫 화면. 단계의 메시지, 다섯 걸음, 틀별 창업자의 방 |
 | `/#/library` | 창업자 서재. 열린 방 12개 + 조사 중인 창업자(바탕색으로 구분) |
 | `/#/room/<id>/<step>` | 창업자의 방. 다섯 걸음: read(읽기) · find(찾고 견주기) · weigh(달기) · speak(말하기) · keep(남기기) |
-| `/#/scale` | 연습장 (세 저울, 블록 조립 세 가지, 중급의 반대쪽 접시) |
-| `/#/record` | 내 기록 (이어 하기, 처음 한 말과 다시 한 말, 다녀온 방, 말하기 성장표) |
-| `/#/guide` | 부모·선생님 (함께 읽는 법, 책과 사이트 함께 쓰는 법, 초급·중급 비교, 초급·중급 책의 서문) |
+| `/#/scale` | 저울달기. 채워 보기(3) · 골라 올리기(저울마다 3) · 채워 넣기(저울마다 2) · 중급의 반대쪽 접시 |
+| `/#/factory` | 논리공장 · 말 조립. 프렙·아하·크립 블록 조립(틀마다 4문제, ‘다른 블록’으로 넘김) |
+| `/factory/` | 논리공장 · 앱 조립. `prepjoo/logic-factory`를 옮겨 와 사이트 머리와 색에 맞춘 화면(완성 표시는 `sjlogic-v3`) |
+| `/#/record` | 내 기록 (이어 하기, 내 카드, 도장판, 다녀온 방, 초급·중급 말하기 성장표, 기록 옮기기) |
+| `/#/guide` | 부모·선생님 (함께 읽는 법, 책과 사이트 함께 쓰는 법, 초급·중급 비교, 책을 펴기 전에) |
 | `/#/book` | 책 쪽 번호로 그 방의 그 단계로 가기 |
 | `/?f=<id>` | 책의 QR용. 그 창업자의 방으로 바로 |
 
 방 id: hassabis · choi · chung · slat · leebc · ando (초급 책), shin · jobs (중급 책 1부), dyson · khan · perkins · koo (서재에만 있는 방)
 
 ## 원고 고치기
+
+연습 문제(저울달기·말 조립)는 `public/practice.js` 한 곳에 있습니다. 문제를 늘릴 때 `app.js`는 건드리지 않습니다. 앱 조립 문제는 `public/factory/data.js`에 있습니다.
 
 1. `content/founders/<id>.json`(초급), `content/ms/<id>.json`(중급), `content/roster99.json`(명단), `content/reading.json`(초급 서문), `content/reading_ms.json`(중급 서문)을 고칩니다. 중급 서문은 `python3 tools/reading_ms.py <책 만드는 폴더>`로 책 원고에서 다시 뽑습니다.
 2. `python3 tools/build.py` → `public/data.js`가 다시 만들어집니다.
