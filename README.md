@@ -28,6 +28,8 @@
 
 ## 원고 고치기
 
+**화면에서 글 고치기**: 주소 끝에 `?편집`을 붙이면(예: `https://3f3b.vercel.app/?편집`) 화면의 글자를 눌러 바로 고칠 수 있습니다. 오른쪽 아래 ‘고친 내용 복사’로 목록을 복사해 Claude에게 붙여 주면 원본에 반영합니다. 고친 내용은 그 브라우저에만 남고 사이트에는 저장되지 않습니다. 코드는 `public/edit.js`.
+
 연습 문제(저울달기·말 조립)는 `public/practice.js` 한 곳에 있습니다. 문제를 늘릴 때 `app.js`는 건드리지 않습니다. 앱 조립 문제는 `public/factory/data.js`에 있습니다.
 
 1. `content/founders/<id>.json`(초급), `content/ms/<id>.json`(중급), `content/roster99.json`(명단), `content/reading.json`(초급 서문), `content/reading_ms.json`(중급 서문)을 고칩니다. 중급 서문은 `python3 tools/reading_ms.py <책 만드는 폴더>`로 책 원고에서 다시 뽑습니다.
