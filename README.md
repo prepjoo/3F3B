@@ -14,7 +14,7 @@
 | --- | --- |
 | `/` | 홈. 한 줄 메시지, ‘창업자처럼 말하기’ 두 개의 문(초급·중급), 다섯 메뉴 안내 |
 | `/#/elem` · `/#/ms` | 단계별 첫 화면. 단계의 메시지, 다섯 걸음, 틀별 창업자의 방 |
-| `/#/library` | 창업자 서재. 열린 방 12개 + 조사 중인 창업자(바탕색으로 구분) |
+| `/#/library` | 창업자 서재. 열린 방(초급 27 · 중급 2) + 조사 중인 창업자(바탕색으로 구분) |
 | `/#/room/<id>/<step>` | 창업자의 방. 다섯 걸음: read(읽기) · find(찾고 견주기) · weigh(달기) · speak(말하기) · keep(남기기) |
 | `/#/scale` | 저울달기. 중급은 `/#/scale/ms`(반론에 답 고르기 저울마다 2, 채워 넣기 1). 초급은 채워 보기(3) · 골라 올리기(저울마다 3) · 채워 넣기(저울마다 2) · 중급의 반대쪽 접시 |
 | `/#/factory` | 논리공장 · 워드댄싱. 블록 조립. 초급은 틀마다 4문제, 중급(`/#/factory/ms`)은 다섯 칸(네 칸 + 반론에 답) 2문제 |
@@ -27,6 +27,8 @@
 방 id: hassabis · choi · chung · slat · leebc · ando (초급 책), shin · jobs (중급 책 1부), dyson · khan · perkins · koo (서재에만 있는 방)
 
 ## 원고 고치기
+
+**새 창업자 방 더하기**: `tools/specs/*.py`에 한 명을 짧게 적고 `python3 tools/make_rooms.py`를 돌리면 `content/founders/<id>.json`이 만들어집니다. 그다음 `python3 tools/check_cells.py content/founders/*.json`(오류 0개여야 함)과 `python3 tools/build.py`를 돌립니다.
 
 **화면에서 글 고치기**: 주소 끝에 `?편집`을 붙이면(예: `https://3f3b.vercel.app/?편집`) 화면의 글자를 눌러 바로 고칠 수 있습니다. 오른쪽 아래 ‘고친 내용 복사’로 목록을 복사해 Claude에게 붙여 주면 원본에 반영합니다. 고친 내용은 그 브라우저에만 남고 사이트에는 저장되지 않습니다. 코드는 `public/edit.js`.
 

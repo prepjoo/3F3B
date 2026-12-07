@@ -50,7 +50,10 @@ def main():
         r = elem(load(p)); rooms[r['id']] = r
     for p in glob.glob(os.path.join(ROOT, 'content/ms/*.json')):
         r = ms(load(p)); rooms[r['id']] = r
-    order = [i for i in ORDER if i in rooms] + sorted(i for i in rooms if i not in ORDER)
+    # 열린 방 다음에는 99명 명단(1~4차) 순서를 따른다
+    key0 = lambda n: re.sub(r'[\s·]', '', n)
+    rank = {key0(f['name']): k for k, f in enumerate(load(os.path.join(ROOT, 'content/roster99.json'))['founders'])}
+    order = [i for i in ORDER if i in rooms] + sorted((i for i in rooms if i not in ORDER), key=lambda i: (rank.get(key0(rooms[i]['name']), 999), i))
     for r in rooms.values():
         assert len(r['cells']) == 4 and len(r['sift']) == 4 and r['story'], r['id']
     key = lambda n: re.sub(r'[\s·]', '', n)

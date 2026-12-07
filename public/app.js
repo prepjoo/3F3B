@@ -90,8 +90,8 @@ function home() {
     '<div class="cta">' + (last ? '<a class="btn" href="#/room/' + last.id + '">' + h(last.short) + '의 방 이어 하기</a>' : '') + '<a class="btn' + (last ? ' ghost' : '') + '" href="#doors">창업자처럼 말하기</a></div></div>' +
     '<div class="pic"><img class="solo" src="img/samjang.png" alt="양팔저울을 든 삼장법사"></div></div>' +
     '<section class="wrap sec" id="doors"><h2>창업자처럼 말하기</h2><p class="lead">세상을 바꾼 창업자도 처음에는 한 사람 앞에서 자기 생각을 말해야 했습니다. 그 장면을 읽고, 같은 틀로 내 생각을 말해 봅니다.</p><div class="doors">' +
-    door('elem', '“왜 그렇게 생각해?”', '둘 중 하나를 고르는 건 쉽습니다. 까닭을 대는 순간부터가 말하기입니다. 고르고, 까닭을 붙여, 30초로 말합니다.', '초등 고학년부터 · 창업자 10명') +
-    door('ms', '“그건 아니지 않아?”', '준비한 말은 누구나 합니다. 준비하지 않은 질문 앞에서 말이 갈립니다. 가장 센 반론을 미리 불러 놓고 30초로 답합니다.', '중·고등학생부터 · 창업자 2명 (1부)') + '</div></section>' +
+    door('elem', '“왜 그렇게 생각해?”', '둘 중 하나를 고르는 건 쉽습니다. 까닭을 대는 순간부터가 말하기입니다. 고르고, 까닭을 붙여, 30초로 말합니다.', '초등 고학년부터 · 창업자 ' + D.order.filter(function (id) { return D.rooms[id].level === 'elem'; }).length + '명') +
+    door('ms', '“그건 아니지 않아?”', '준비한 말은 누구나 합니다. 준비하지 않은 질문 앞에서 말이 갈립니다. 가장 센 반론을 미리 불러 놓고 30초로 답합니다.', '중·고등학생부터 · 창업자 ' + D.order.filter(function (id) { return D.rooms[id].level === 'ms'; }).length + '명 (1부)') + '</div></section>' +
     '<section class="wrap sec"><div class="strip s5"><a href="#/library"><b>서재</b><span>창업자의 방을 한곳에서 찾습니다</span></a><a href="#/scale"><b>저울달기</b><span>말에서 빈 접시를 찾는 연습</span></a><a href="#/factory"><b>논리공장</b><span>문장 블록으로 말을 조립하는 연습</span></a><a href="#/record"><b>내 기록</b><span>내 카드와 도장, 성장표</span></a><a href="#/guide"><b>부모·선생님</b><span>함께 읽는 법과 책을 펴기 전에</span></a></div></section>';
 }
 function levelPage(lv) {
